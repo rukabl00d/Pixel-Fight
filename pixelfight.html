@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Fight - Пиксельная битва</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background-color: #0f0f1a;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(28, 28, 80, 0.2) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(80, 28, 80, 0.2) 0%, transparent 20%);
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            color: #ff0080;
+            text-shadow: 0 0 10px #ff0080, 0 0 20px #ff0080;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: #00ffff;
+            font-size: 1rem;
+            text-shadow: 0 0 5px #00ffff;
+        }
+
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .game-board {
+            position: relative;
+            width: 600px;
+            height: 400px;
+            border: 4px solid #00ffff;
+            border-radius: 4px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            overflow: hidden;
+            background-color: #111126;
+            background-image: 
+                linear-gradient(rgba(20, 20, 60, 0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(20, 20, 60, 0.3) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .player {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background-color: #00ff00;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #00ff00;
+            z-index: 10;
+            transition: transform 0.1s;
+        }
+
+        .enemy {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            z-index: 5;
+        }
+
+        .bullet {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background-color: #ffff00;
+            border-radius: 50%;
+            z-index: 8;
+            box-shadow: 0 0 8px #ffff00;
+        }
+
+        .powerup {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            z-index: 7;
+            animation: pulse 1s infinite alternate;
+        }
+
+        .explosion {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 9;
+            pointer-events: none;
+        }
+
+        .game-info {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-width: 250px;
+            padding: 20px;
+            background-color: rgba(0, 0, 30, 0.7);
+            border: 2px solid #ff0080;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(255, 0, 128, 0.3);
+        }
+
+        .stats {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #ccccff;
+        }
+
+        .stat-value {
+            color: #ffff00;
+            font-weight: bold;
+        }
+
+        .health-bar-container {
+            margin-top: 5px;
+        }
+
+        .health-bar {
+            height: 20px;
+            background-color: #330000;
+            border: 2px solid #ff0000;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .health-fill {
+            height: 100%;
+            background-color: #ff0000;
+            width: 100%;
+            transition: width 0.3s;
+        }
+
+        .controls {
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .controls h3 {
+            color: #00ffff;
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .key {
+            display: inline-block;
+            padding: 4px 8px;
+            background-color: #333355;
+            border-radius: 4px;
+            border: 1px solid #00ffff;
+            font-size: 0.8rem;
+            margin: 0 2px;
+        }
+
+        .game-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.85);
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            z-index: 100;
+            border: 3px solid #ff0080;
+            box-shadow: 0 0 30px rgba(255, 0, 128, 0.7);
+            display: none;
+        }
+
+        .message-title {
+            color: #ff0080;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+
+        .message-text {
+            color: #ffffff;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .btn {
+            background-color: #ff0080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.9rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            background-color: #ff3399;
+            box-shadow: 0 0 15px #ff0080;
+            transform: scale(1.05);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            width: 600px;
+            margin-top: 10px;
+        }
+
+        .wave-indicator {
+            color: #00ffff;
+            font-size: 1.2rem;
+            text-shadow: 0 0 5px #00ffff;
+        }
+
+        footer {
+            margin-top: 20px;
+            text-align: center;
+            color: #8888cc;
+            font-size: 0.7rem;
+            line-height: 1.5;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px #ff0080, 0 0 20px #ff0080;
+            }
+            to {
+                text-shadow: 0 0 15px #ff0080, 0 0 30px #ff0080, 0 0 40px #ff0080;
+            }
+        }
+
+        @keyframes pulse {
+            from {
+                transform: scale(1);
+                box-shadow: 0 0 5px currentColor;
+            }
+            to {
+                transform: scale(1.2);
+                box-shadow: 0 0 15px currentColor;
+            }
+        }
+
+        /* Адаптивность */
+        @media (max-width: 900px) {
+            .game-area {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .game-board {
+                width: 95vw;
+                height: 60vh;
+                max-width: 600px;
+            }
+            
+            .game-info {
+                width: 95vw;
+                max-width: 600px;
+            }
+            
+            .game-stats {
+                width: 95vw;
+                max-width: 600px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 0.8rem;
+            }
+            
+            .game-board {
+                height: 50vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <header>
+            <h1>PIXEL FIGHT</h1>
+            <div class="subtitle">УНИЧТОЖАЙ ВРАГОВ, СОБИРАЙ БОНУСЫ, ВЫЖИВАЙ!</div>
+        </header>
+        
+        <div class="game-area">
+            <div class="game-board" id="gameBoard">
+                <!-- Игровые элементы будут добавлены через JavaScript -->
+            </div>
+            
+            <div class="game-info">
+                <div class="stats">
+                    <div class="stat">
+                        <span>Очки:</span>
+                        <span class="stat-value" id="score">0</span>
+                    </div>
+                    <div class="stat">
+                        <span>Волна:</span>
+                        <span class="stat-value" id="wave">1</span>
+                    </div>
+                    <div class="stat">
+                        <span>Врагов осталось:</span>
+                        <span class="stat-value" id="enemiesLeft">10</span>
+                    </div>
+                    <div class="stat">
+                        <span>Патроны:</span>
+                        <span class="stat-value" id="ammo">30</span>
+                    </div>
+                    <div class="health-bar-container">
+                        <div class="stat">Здоровье:</div>
+                        <div class="health-bar">
+                            <div class="health-fill" id="healthFill" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <h3>Управление</h3>
+                    <div style="text-align: center; font-size: 0.8rem; color: #aaaaff; line-height: 1.6;">
+                        <div>Движение: <span class="key">W</span> <span class="key">A</span> <span class="key">S</span> <span class="key">D</span></div>
+                        <div>Стрельба: <span class="key">ПРОБЕЛ</span> или <span class="key">ЛКМ</span></div>
+                        <div>Пауза: <span class="key">P</span></div>
+                    </div>
+                </div>
+                
+                <button class="btn" id="startBtn">Начать игру</button>
+                <button class="btn" id="pauseBtn" style="background-color: #ffaa00;">Пауза</button>
+            </div>
+        </div>
+        
+        <div class="game-stats">
+            <div class="wave-indicator" id="waveIndicator">Волна 1</div>
+            <div style="color: #ffff00;">Рекорд: <span id="highScore">0</span></div>
+        </div>
+        
+        <div class="game-message" id="gameMessage">
+            <div class="message-title" id="messageTitle">Pixel Fight</div>
+            <div class="message-text" id="messageText">
+                Уничтожай врагов, собирай бонусы и пройди все волны!<br>
+                Используй WASD для движения и ПРОБЕЛ для стрельбы.
+            </div>
+            <button class="btn" id="messageBtn">Начать игру</button>
+        </div>
+        
+        <footer>
+            <p>Pixel Fight © 2023 | Используй стрельбу с умом, у тебя ограниченные патроны!</p>
+        </footer>
+    </div>
+
+    <script>
+        // Игровые переменные
+        const gameBoard = document.getElementById('gameBoard');
+        const scoreElement = document.getElementById('score');
+        const waveElement = document.getElementById('wave');
+        const enemiesLeftElement = document.getElementById('enemiesLeft');
+        const ammoElement = document.getElementById('ammo');
+        const healthFill = document.getElementById('healthFill');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const gameMessage = document.getElementById('gameMessage');
+        const messageTitle = document.getElementById('messageTitle');
+        const messageText = document.getElementById('messageText');
+        const messageBtn = document.getElementById('messageBtn');
+        const waveIndicator = document.getElementById('waveIndicator');
+        const highScoreElement = document.getElementById('highScore');
+
+        // Игровые настройки
+        const GAME_WIDTH = gameBoard.offsetWidth;
+        const GAME_HEIGHT = gameBoard.offsetHeight;
+        const PLAYER_SIZE = 24;
+        const ENEMY_SIZE = 20;
+        const BULLET_SIZE = 6;
+        const POWERUP_SIZE = 16;
+        
+        // Состояние игры
+        let gameState = {
+            score: 0,
+            wave: 1,
+            enemies: [],
+            bullets: [],
+            powerups: [],
+            explosions: [],
+            gameRunning: false,
+            gamePaused: false,
+            player: null,
+            enemyCount: 10,
+            enemiesRemaining: 10,
+            playerHealth: 100,
+            maxHealth: 100,
+            ammo: 30,
+            maxAmmo: 30,
+            keys: {},
+            lastShot: 0,
+            shotDelay: 200, // мс между выстрелами
+            highScore: localStorage.getItem('pixelFightHighScore') || 0
+        };
+
+        // Инициализация игры
+        function initGame() {
+            // Сброс состояния игры
+            gameState = {
+                score: 0,
+                wave: 1,
+                enemies: [],
+                bullets: [],
+                powerups: [],
+                explosions: [],
+                gameRunning: true,
+                gamePaused: false,
+                player: null,
+                enemyCount: 10,
+                enemiesRemaining: 10,
+                playerHealth: 100,
+                maxHealth: 100,
+                ammo: 30,
+                maxAmmo: 30,
+                keys: {},
+                lastShot: 0,
+                shotDelay: 200,
+                highScore: localStorage.getItem('pixelFightHighScore') || 0
+            };
+            
+            // Создание игрока
+            createPlayer();
+            
+            // Создание врагов для первой волны
+            spawnEnemies();
+            
+            // Обновление интерфейса
+            updateUI();
+            
+            // Скрытие сообщения
+            gameMessage.style.display = 'none';
+            
+            // Запуск игрового цикла
+            gameLoop();
+            
+            // Обновление рекорда
+            highScoreElement.textContent = gameState.highScore;
+        }
+        
+        // Создание игрока
+        function createPlayer() {
+            gameState.player = {
+                x: GAME_WIDTH / 2 - PLAYER_SIZE / 2,
+                y: GAME_HEIGHT / 2 - PLAYER_SIZE / 2,
+                width: PLAYER_SIZE,
+                height: PLAYER_SIZE,
+                speed: 5,
+                color: '#00ff00'
+            };
+            
+            // Отрисовка игрока
+            const playerElement = document.createElement('div');
+            playerElement.className = 'player';
+            playerElement.id = 'player';
+            playerElement.style.left = gameState.player.x + 'px';
+            playerElement.style.top = gameState.player.y + 'px';
+            playerElement.style.width = gameState.player.width + 'px';
+            playerElement.style.height = gameState.player.height + 'px';
+            playerElement.style.backgroundColor = gameState.player.color;
+            
+            gameBoard.appendChild(playerElement);
+        }
+        
+        // Создание врагов
+        function spawnEnemies() {
+            const enemyTypes = [
+                { color: '#ff0000', speed: 1.5, health: 1, points: 10 }, // Красный - базовый
+                { color: '#ff6600', speed: 2, health: 2, points: 20 },   // Оранжевый - быстрый
+                { color: '#9900ff', speed: 1, health: 3, points: 30 }    // Фиолетовый - живучий
+            ];
+            
+            // Определяем типы врагов в зависимости от волны
+            let availableTypes = [enemyTypes[0]];
+            if (gameState.wave >= 3) availableTypes.push(enemyTypes[1]);
+            if (gameState.wave >= 5) availableTypes.push(enemyTypes[2]);
+            
+            for (let i = 0; i < gameState.enemyCount; i++) {
+                // Выбираем случайный тип врага из доступных
+                const type = availableTypes[Math.floor(Math.random() * availableTypes.length)];
+                
+                // Определяем сторону появления врага
+                let x, y;
+                const side = Math.floor(Math.random() * 4);
+                
+                switch (side) {
+                    case 0: // Сверху
+                        x = Math.random() * (GAME_WIDTH - ENEMY_SIZE);
+                        y = -ENEMY_SIZE;
+                        break;
+                    case 1: // Справа
+                        x = GAME_WIDTH;
+                        y = Math.random() * (GAME_HEIGHT - ENEMY_SIZE);
+                        break;
+                    case 2: // Снизу
+                        x = Math.random() * (GAME_WIDTH - ENEMY_SIZE);
+                        y = GAME_HEIGHT;
+                        break;
+                    case 3: // Слева
+                        x = -ENEMY_SIZE;
+                        y = Math.random() * (GAME_HEIGHT - ENEMY_SIZE);
+                        break;
+                }
+                
+                const enemy = {
+                    x: x,
+                    y: y,
+                    width: ENEMY_SIZE,
+                    height: ENEMY_SIZE,
+                    speed: type.speed,
+                    health: type.health,
+                    maxHealth: type.health,
+                    color: type.color,
+                    points: type.points,
+                    element: null
+                };
+                
+                gameState.enemies.push(enemy);
+                
+                // Создаем элемент врага
+                const enemyElement = document.createElement('div');
+                enemyElement.className = 'enemy';
+                enemyElement.style.left = enemy.x + 'px';
+                enemyElement.style.top = enemy.y + 'px';
+                enemyElement.style.width = enemy.width + 'px';
+                enemyElement.style.height = enemy.height + 'px';
+                enemyElement.style.backgroundColor = enemy.color;
+                
+                gameBoard.appendChild(enemyElement);
+                enemy.element = enemyElement;
+            }
+            
+            gameState.enemiesRemaining = gameState.enemies.length;
+            updateUI();
+        }
+        
+        // Создание пули
+        function createBullet(x, y, targetX, targetY) {
+            // Проверка наличия патронов
+            if (gameState.ammo <= 0) return;
+            
+            // Уменьшаем количество патронов
+            gameState.ammo--;
+            updateUI();
+            
+            // Вычисляем направление пули
+            const angle = Math.atan2(targetY - y, targetX - x);
+            const speed = 10;
+            
+            const bullet = {
+                x: x + PLAYER_SIZE / 2 - BULLET_SIZE / 2,
+                y: y + PLAYER_SIZE / 2 - BULLET_SIZE / 2,
+                width: BULLET_SIZE,
+                height: BULLET_SIZE,
+                speedX: Math.cos(angle) * speed,
+                speedY: Math.sin(angle) * speed,
+                element: null
+            };
+            
+            gameState.bullets.push(bullet);
+            
+            // Создаем элемент пули
+            const bulletElement = document.createElement('div');
+            bulletElement.className = 'bullet';
+            bulletElement.style.left = bullet.x + 'px';
+            bulletElement.style.top = bullet.y + 'px';
+            bulletElement.style.width = bullet.width + 'px';
+            bulletElement.style.height = bullet.height + 'px';
+            
+            gameBoard.appendChild(bulletElement);
+            bullet.element = bulletElement;
+            
+            // Обновляем время последнего выстрела
+            gameState.lastShot = Date.now();
+        }
+        
+        // Создание бонуса
+        function createPowerup(x, y, type) {
+            let color, effect;
+            
+            switch (type) {
+                case 'health':
+                    color = '#ff0000';
+                    effect = 'health';
+                    break;
+                case 'ammo':
+                    color = '#ffff00';
+                    effect = 'ammo';
+                    break;
+                case 'points':
+                    color = '#00ff00';
+                    effect = 'points';
+                    break;
+                default:
+                    color = '#ff00ff';
+                    effect = 'points';
+            }
+            
+            const powerup = {
+                x: x,
+                y: y,
+                width: POWERUP_SIZE,
+                height: POWERUP_SIZE,
+                type: type,
+                effect: effect,
+                color: color,
+                element: null
+            };
+            
+            gameState.powerups.push(powerup);
+            
+            // Создаем элемент бонуса
+            const powerupElement = document.createElement('div');
+            powerupElement.className = 'powerup';
+            powerupElement.style.left = powerup.x + 'px';
+            powerupElement.style.top = powerup.y + 'px';
+            powerupElement.style.width = powerup.width + 'px';
+            powerupElement.style.height = powerup.height + 'px';
+            powerupElement.style.backgroundColor = powerup.color;
+            powerupElement.style.border = `2px solid ${powerup.color === '#ffff00' ? '#000000' : '#ffffff'}`;
+            
+            gameBoard.appendChild(powerupElement);
+            powerup.element = powerupElement;
+        }
+        
+        // Создание взрыва
+        function createExplosion(x, y, size, color) {
+            const explosion = {
+                x: x - size / 2,
+                y: y - size / 2,
+                size: size,
+                color: color,
+                maxSize: size * 3,
+                growth: 5,
+                element: null
+            };
+            
+            gameState.explosions.push(explosion);
+            
+            // Создаем элемент взрыва
+            const explosionElement = document.createElement('div');
+            explosionElement.className = 'explosion';
+            explosionElement.style.left = explosion.x + 'px';
+            explosionElement.style.top = explosion.y + 'px';
+            explosionElement.style.width = explosion.size + 'px';
+            explosionElement.style.height = explosion.size + 'px';
+            explosionElement.style.backgroundColor = explosion.color;
+            explosionElement.style.opacity = '0.8';
+            
+            gameBoard.appendChild(explosionElement);
+            explosion.element = explosionElement;
+        }
+        
+        // Обновление игрового состояния
+        function updateGame() {
+            // Движение игрока
+            if (gameState.keys['KeyW'] || gameState.keys['ArrowUp']) {
+                gameState.player.y = Math.max(0, gameState.player.y - gameState.player.speed);
+            }
+            if (gameState.keys['KeyS'] || gameState.keys['ArrowDown']) {
+                gameState.player.y = Math.min(GAME_HEIGHT - PLAYER_SIZE, gameState.player.y + gameState.player.speed);
+            }
+            if (gameState.keys['KeyA'] || gameState.keys['ArrowLeft']) {
+                gameState.player.x = Math.max(0, gameState.player.x - gameState.player.speed);
+            }
+            if (gameState.keys['KeyD'] || gameState.keys['ArrowRight']) {
+                gameState.player.x = Math.min(GAME_WIDTH - PLAYER_SIZE, gameState.player.x + gameState.player.speed);
+            }
+            
+            // Обновление позиции игрока
+            const playerElement = document.getElementById('player');
+            if (playerElement) {
+                playerElement.style.left = gameState.player.x + 'px';
+                playerElement.style.top = gameState.player.y + 'px';
+            }
+            
+            // Движение врагов
+            gameState.enemies.forEach(enemy => {
+                // Вычисляем направление к игроку
+                const dx = gameState.player.x + PLAYER_SIZE / 2 - (enemy.x + ENEMY_SIZE / 2);
+                const dy = gameState.player.y + PLAYER_SIZE / 2 - (enemy.y + ENEMY_SIZE / 2);
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                // Нормализуем вектор направления
+                if (distance > 0) {
+                    enemy.x += (dx / distance) * enemy.speed;
+                    enemy.y += (dy / distance) * enemy.speed;
+                }
+                
+                // Обновляем позицию врага
+                if (enemy.element) {
+                    enemy.element.style.left = enemy.x + 'px';
+                    enemy.element.style.top = enemy.y + 'px';
+                }
+                
+                // Проверка столкновения с игроком
+                if (checkCollision(
+                    gameState.player.x, gameState.player.y, PLAYER_SIZE, PLAYER_SIZE,
+                    enemy.x, enemy.y, ENEMY_SIZE, ENEMY_SIZE
+                )) {
+                    // Урон игроку
+                    gameState.playerHealth -= 10;
+                    updateUI();
+                    
+                    // Создание взрыва
+                    createExplosion(enemy.x + ENEMY_SIZE / 2, enemy.y + ENEMY_SIZE / 2, 20, enemy.color);
+                    
+                    // Удаление врага
+                    removeEnemy(enemy);
+                    
+                    // Проверка здоровья игрока
+                    if (gameState.playerHealth <= 0) {
+                        gameOver();
+                    }
+                }
+            });
+            
+            // Движение пуль
+            gameState.bullets.forEach((bullet, bulletIndex) => {
+                bullet.x += bullet.speedX;
+                bullet.y += bullet.speedY;
+                
+                // Обновляем позицию пули
+                if (bullet.element) {
+                    bullet.element.style.left = bullet.x + 'px';
+                    bullet.element.style.top = bullet.y + 'px';
+                }
+                
+                // Удаляем пули, вышедшие за пределы экрана
+                if (bullet.x < -BULLET_SIZE || bullet.x > GAME_WIDTH || 
+                    bullet.y < -BULLET_SIZE || bullet.y > GAME_HEIGHT) {
+                    removeBullet(bulletIndex);
+                    return;
+                }
+                
+                // Проверка столкновения пуль с врагами
+                gameState.enemies.forEach((enemy, enemyIndex) => {
+                    if (checkCollision(
+                        bullet.x, bullet.y, BULLET_SIZE, BULLET_SIZE,
+                        enemy.x, enemy.y, ENEMY_SIZE, ENEMY_SIZE
+                    )) {
+                        // Нанесение урона врагу
+                        enemy.health--;
+                        
+                        // Если враг уничтожен
+                        if (enemy.health <= 0) {
+                            // Добавление очков
+                            gameState.score += enemy.points;
+                            
+                            // Создание взрыва
+                            createExplosion(enemy.x + ENEMY_SIZE / 2, enemy.y + ENEMY_SIZE / 2, 30, enemy.color);
+                            
+                            // Создание бонуса (случайный шанс 30%)
+                            if (Math.random() < 0.3) {
+                                const types = ['health', 'ammo', 'points'];
+                                const randomType = types[Math.floor(Math.random() * types.length)];
+                                createPowerup(enemy.x, enemy.y, randomType);
+                            }
+                            
+                            // Удаление врага
+                            removeEnemy(enemy);
+                            
+                            // Обновление интерфейса
+                            updateUI();
+                            
+                            // Проверка окончания волны
+                            if (gameState.enemies.length === 0) {
+                                nextWave();
+                            }
+                        }
+                        
+                        // Удаление пули
+                        removeBullet(bulletIndex);
+                    }
+                });
+            });
+            
+            // Обновление бонусов
+            gameState.powerups.forEach((powerup, index) => {
+                // Движение вниз (падают)
+                powerup.y += 1.5;
+                
+                // Обновление позиции
+                if (powerup.element) {
+                    powerup.element.style.top = powerup.y + 'px';
+                }
+                
+                // Проверка столкновения с игроком
+                if (checkCollision(
+                    gameState.player.x, gameState.player.y, PLAYER_SIZE, PLAYER_SIZE,
+                    powerup.x, powerup.y, POWERUP_SIZE, POWERUP_SIZE
+                )) {
+                    // Применение эффекта бонуса
+                    applyPowerup(powerup);
+                    
+                    // Удаление бонуса
+                    removePowerup(index);
+                }
+                
+                // Удаление бонусов, упавших за пределы экрана
+                if (powerup.y > GAME_HEIGHT) {
+                    removePowerup(index);
+                }
+            });
+            
+            // Обновление взрывов
+            gameState.explosions.forEach((explosion, index) => {
+                // Увеличение размера взрыва
+                explosion.size += explosion.growth;
+                
+                // Уменьшение непрозрачности
+                const opacity = 0.8 - (explosion.size / explosion.maxSize);
+                
+                // Обновление визуала
+                if (explosion.element) {
+                    explosion.element.style.left = (explosion.x - explosion.size / 2) + 'px';
+                    explosion.element.style.top = (explosion.y - explosion.size / 2) + 'px';
+                    explosion.element.style.width = explosion.size + 'px';
+                    explosion.element.style.height = explosion.size + 'px';
+                    explosion.element.style.opacity = opacity.toString();
+                }
+                
+                // Удаление взрыва, когда он достиг максимального размера
+                if (explosion.size >= explosion.maxSize) {
+                    if (explosion.element && explosion.element.parentNode) {
+                        explosion.element.parentNode.removeChild(explosion.element);
+                    }
+                    gameState.explosions.splice(index, 1);
+                }
+            });
+        }
+        
+        // Проверка столкновения
+        function checkCollision(x1, y1, w1, h1, x2, y2, w2, h2) {
+            return x1 < x2 + w2 &&
+                   x1 + w1 > x2 &&
+                   y1 < y2 + h2 &&
+                   y1 + h1 > y2;
+        }
+        
+        // Удаление врага
+        function removeEnemy(enemy) {
+            const index = gameState.enemies.indexOf(enemy);
+            if (index !== -1) {
+                if (enemy.element && enemy.element.parentNode) {
+                    enemy.element.parentNode.removeChild(enemy.element);
+                }
+                gameState.enemies.splice(index, 1);
+                gameState.enemiesRemaining = gameState.enemies.length;
+                updateUI();
+            }
+        }
+        
+        // Удаление пули
+        function removeBullet(index) {
+            if (index >= 0 && index < gameState.bullets.length) {
+                const bullet = gameState.bullets[index];
+                if (bullet.element && bullet.element.parentNode) {
+                    bullet.element.parentNode.removeChild(bullet.element);
+                }
+                gameState.bullets.splice(index, 1);
+            }
+        }
+        
+        // Удаление бонуса
+        function removePowerup(index) {
+            if (index >= 0 && index < gameState.powerups.length) {
+                const powerup = gameState.powerups[index];
+                if (powerup.element && powerup.element.parentNode) {
+                    powerup.element.parentNode.removeChild(powerup.element);
+                }
+                gameState.powerups.splice(index, 1);
+            }
+        }
+        
+        // Применение бонуса
+        function applyPowerup(powerup) {
+            switch (powerup.effect) {
+                case 'health':
+                    gameState.playerHealth = Math.min(gameState.maxHealth, gameState.playerHealth + 25);
+                    break;
+                case 'ammo':
+                    gameState.ammo = Math.min(gameState.maxAmmo, gameState.ammo + 15);
+                    break;
+                case 'points':
+                    gameState.score += 50;
+                    break;
+            }
+            updateUI();
+        }
+        
+        // Следующая волна
+        function nextWave() {
+            gameState.wave++;
+            gameState.enemyCount = Math.floor(10 + gameState.wave * 1.5);
+            gameState.enemiesRemaining = gameState.enemyCount;
+            
+            // Увеличиваем скорость игрока каждые 3 волны
+            if (gameState.wave % 3 === 0) {
+                gameState.player.speed += 0.5;
+            }
+            
+            // Уменьшаем задержку между выстрелами каждые 5 волн
+            if (gameState.wave % 5 === 0 && gameState.shotDelay > 100) {
+                gameState.shotDelay -= 20;
+            }
+            
+            // Показ сообщения о новой волне
+            showMessage(`Волна ${gameState.wave}`, `Готовься! Врагов: ${gameState.enemyCount}`);
+            
+            // Задержка перед началом новой волны
+            setTimeout(() => {
+                gameMessage.style.display = 'none';
+                spawnEnemies();
+                waveIndicator.textContent = `Волна ${gameState.wave}`;
+                waveIndicator.style.animation = 'glow 1s ease-in-out 3';
+                setTimeout(() => {
+                    waveIndicator.style.animation = '';
+                }, 3000);
+            }, 2000);
+        }
+        
+        // Конец игры
+        function gameOver() {
+            gameState.gameRunning = false;
+            
+            // Обновление рекорда
+            if (gameState.score > gameState.highScore) {
+                gameState.highScore = gameState.score;
+                localStorage.setItem('pixelFightHighScore', gameState.highScore);
+                highScoreElement.textContent = gameState.highScore;
+            }
+            
+            showMessage('Игра окончена!', `Ваш счет: ${gameState.score}<br>Пройдено волн: ${gameState.wave - 1}`, 'Играть снова');
+        }
+        
+        // Показ сообщения
+        function showMessage(title, text, buttonText = 'Продолжить') {
+            messageTitle.innerHTML = title;
+            messageText.innerHTML = text;
+            messageBtn.textContent = buttonText;
+            gameMessage.style.display = 'block';
+        }
+        
+        // Обновление интерфейса
+        function updateUI() {
+            scoreElement.textContent = gameState.score;
+            waveElement.textContent = gameState.wave;
+            enemiesLeftElement.textContent = gameState.enemiesRemaining;
+            ammoElement.textContent = gameState.ammo;
+            healthFill.style.width = `${(gameState.playerHealth / gameState.maxHealth) * 100}%`;
+            
+            // Изменение цвета здоровья в зависимости от уровня
+            if (gameState.playerHealth > 50) {
+                healthFill.style.backgroundColor = '#00ff00';
+            } else if (gameState.playerHealth > 25) {
+                healthFill.style.backgroundColor = '#ffff00';
+            } else {
+                healthFill.style.backgroundColor = '#ff0000';
+            }
+        }
+        
+        // Игровой цикл
+        function gameLoop() {
+            if (!gameState.gameRunning || gameState.gamePaused) return;
+            
+            updateGame();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Обработчики событий
+        document.addEventListener('keydown', (e) => {
+            gameState.keys[e.code] = true;
+            
+            // Пауза по нажатию P
+            if (e.code === 'KeyP') {
+                togglePause();
+            }
+            
+            // Стрельба по нажатию пробела
+            if (e.code === 'Space' && gameState.gameRunning && !gameState.gamePaused) {
+                e.preventDefault();
+                
+                // Проверяем задержку между выстрелами
+                const now = Date.now();
+                if (now - gameState.lastShot >= gameState.shotDelay) {
+                    createBullet(
+                        gameState.player.x, 
+                        gameState.player.y,
+                        gameState.player.x + PLAYER_SIZE / 2,
+                        gameState.player.y - 10
+                    );
+                }
+            }
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            gameState.keys[e.code] = false;
+        });
+        
+        // Стрельба по клику мыши
+        gameBoard.addEventListener('click', (e) => {
+            if (!gameState.gameRunning || gameState.gamePaused) return;
+            
+            const rect = gameBoard.getBoundingClientRect();
+            const targetX = e.clientX - rect.left;
+            const targetY = e.clientY - rect.top;
+            
+            // Проверяем задержку между выстрелами
+            const now = Date.now();
+            if (now - gameState.lastShot >= gameState.shotDelay) {
+                createBullet(
+                    gameState.player.x, 
+                    gameState.player.y,
+                    targetX,
+                    targetY
+                );
+            }
+        });
+        
+        // Кнопки управления
+        startBtn.addEventListener('click', () => {
+            if (!gameState.gameRunning) {
+                initGame();
+            }
+        });
+        
+        pauseBtn.addEventListener('click', togglePause);
+        
+        messageBtn.addEventListener('click', () => {
+            if (gameState.gameRunning) {
+                gameMessage.style.display = 'none';
+            } else {
+                initGame();
+            }
+        });
+        
+        // Функция паузы
+        function togglePause() {
+            if (!gameState.gameRunning) return;
+            
+            gameState.gamePaused = !gameState.gamePaused;
+            
+            if (gameState.gamePaused) {
+                pauseBtn.textContent = 'Продолжить';
+                showMessage('Пауза', 'Игра приостановлена', 'Продолжить');
+            } else {
+                pauseBtn.textContent = 'Пауза';
+                gameMessage.style.display = 'none';
+                gameLoop();
+            }
+        }
+        
+        // Загрузка рекорда
+        highScoreElement.textContent = gameState.highScore;
+        
+        // Показ стартового сообщения
+        showMessage('Pixel Fight', 'Уничтожай врагов, собирай бонусы и пройди все волны!<br>Используй WASD для движения и ПРОБЕЛ/ЛКМ для стрельбы.', 'Начать игру');
+    </script>
+</body>
+</html>
